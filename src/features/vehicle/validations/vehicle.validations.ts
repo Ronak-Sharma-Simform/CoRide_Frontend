@@ -30,6 +30,7 @@ export const VehicleRegistrationSchema = Vehicle.omit({
   id: true,
 });
 export type TVehicle = z.infer<typeof Vehicle>;
+export type TVehicleRegistration = z.output<typeof VehicleRegistrationSchema>;
 export type TVehicleForm = z.input<typeof VehicleRegistrationSchema>;
 export interface IVehicleResponse {
   success: boolean;

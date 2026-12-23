@@ -1,5 +1,5 @@
 import { AuthState, IUser } from "@/features/auth/validations/auth.validations";
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import {
   getCurrentUser,
   loginUser,
@@ -34,7 +34,19 @@ const initialState: AuthState = {
 const authSlice = createSlice({
   name: "auth",
   initialState,
-  reducers: {},
+  reducers: {
+    // Called by the axios interceptor after a silent token refresh.
+    accessTokenRefreshed: (state, action: PayloadAction<string>) => {
+      state.accessToken = action.payload;
+    },
+    // The refresh token was rejected: the session is over.
+    sessionExpired: (state) => {
+      state.accessToken = null;
+      state.user = null;
+      state.isAuthenticated = false;
+      state.authChecked = true;
+    },
+  },
   extraReducers: (builder) => {
     builder
       .addCase(loginUser.pending, (state) => {
@@ -136,4 +148,5 @@ const authSlice = createSlice({
       });
   },
 });
+export const { accessTokenRefreshed, sessionExpired } = authSlice.actions;
 export default authSlice.reducer;

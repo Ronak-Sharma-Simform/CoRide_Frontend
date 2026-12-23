@@ -4,13 +4,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { registerVehicle } from "@/features/vehicle/store/vehicle.thunk";
 import {
-  TVehicle,
   TVehicleForm,
+  TVehicleRegistration,
   VehicleRegistrationSchema,
 } from "@/features/vehicle/validations/vehicle.validations";
 import { useAppDispatch } from "@/hooks/hooks";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -20,7 +19,7 @@ const Register = ({ onSuccess }: { onSuccess: () => void }) => {
     control,
     handleSubmit,
     formState: { errors },
-  } = useForm<TVehicleForm>({
+  } = useForm<TVehicleForm, unknown, TVehicleRegistration>({
     defaultValues: {
       model: "",
       company: "",
@@ -30,7 +29,7 @@ const Register = ({ onSuccess }: { onSuccess: () => void }) => {
     },
     resolver: zodResolver(VehicleRegistrationSchema),
   });
-  const onSubmit = async (data: TVehicle) => {
+  const onSubmit = async (data: TVehicleRegistration) => {
     try {
       const response = await dispatch(
         registerVehicle({
@@ -146,7 +145,11 @@ const Register = ({ onSuccess }: { onSuccess: () => void }) => {
                   <Input
                     type="number"
                     placeholder="Enter your vehicle seat capacity"
-                    {...field}
+                    name={field.name}
+                    ref={field.ref}
+                    value={String(field.value ?? "")}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
                   />
                 )}
               />

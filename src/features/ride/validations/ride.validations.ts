@@ -13,7 +13,11 @@ type TRideDataSchema = {
   route: { lat: number; lng: number }[];
   departureTime: Date;
   totalSeats: number;
+  // Derived by the server from bookings: the minimum free seats over all segments.
   availableSeats: number;
+  reservedSeats: number;
+  segmentCount: number;
+  totalCostPaise: number;
   status: string;
   createdAt: Date;
   updatedAt: Date;
@@ -31,33 +35,34 @@ export const RideFormSchema = z.object({
 
   destinationLabel: CoordinateSchema.optional(),
 
-  route: z.array(CoordinateSchema).default([]),
+  route: z.array(CoordinateSchema),
 
-  departureTime: z.coerce.date().refine((date) => date > new Date(), {
+  departureTime: z.date().refine((date) => date > new Date(), {
     message: "Departure must be in the future",
   }),
 
-  totalSeats: z.coerce
+  totalSeats: z
     .number()
     .int("Seat number must be an integer")
     .min(1, "Seat Capacity must be at least 1")
     .max(10, "Seat capacity cannot exceed 10"),
 
-  availableSeats: z.coerce
+  totalCostPaise: z
     .number()
-    .int("Seat number must be an integer")
-    .min(0, "Available seats cannot be negative")
-    .max(10, "Available seats cannot exceed 10"),
-
-  status: z
-    .enum(["ACTIVE", "FULL", "COMPLETED", "CANCELLED"])
-    .default("ACTIVE"),
+    .int("Cost must be whole paise")
+    .min(0, "Cost cannot be negative")
+    .max(10_000_000, "Cost is too large"),
 });
 
 export type TRideForm = z.infer<typeof RideFormSchema>;
+// The update body: no availableSeats (the server derives it) and a status that
+// can only move a ride to COMPLETED or CANCELLED.
+export const RideUpdateSchema = RideFormSchema.omit({ vehicleId: true })
+  .partial()
+  .extend({ status: z.enum(["COMPLETED", "CANCELLED"]).optional() });
 export const RideUpdateData = z.object({
-  id: z.string(),
-  data: RideFormSchema.omit({ vehicleId: true }).partial(),
+  id: z.string().uuid(),
+  data: RideUpdateSchema,
 });
 export interface IRideResponseSchema {
   success: boolean;
@@ -69,9 +74,6 @@ export interface IUserRideResponseSchema {
   message: string;
   data: TRideDataSchema[];
 }
-export const RideUpdateSchema = RideFormSchema.omit({
-  vehicleId: true,
-}).partial();
 type TRideUpdateSchema = z.infer<typeof RideUpdateSchema>;
 type TRideUpdateData = z.infer<typeof RideUpdateData>;
 type TRide = z.infer<typeof RideFormSchema>;

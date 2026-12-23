@@ -14,4 +14,6 @@ export default defineConfig([
   },
   tseslint.configs.recommended,
   pluginReact.configs.flat.recommended,
+  // The app uses the automatic JSX runtime (tsconfig "jsx": "react-jsx").
+  pluginReact.configs.flat["jsx-runtime"],
 ]);

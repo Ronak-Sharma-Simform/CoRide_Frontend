@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
@@ -39,8 +39,8 @@ const RideUpdate = ({ ride, onSuccess }: RideUpdateProps) => {
       route: [],
       departureTime: undefined,
       totalSeats: undefined,
-      availableSeats: undefined,
-      status: "ACTIVE",
+      totalCostPaise: undefined,
+      status: undefined,
     },
     resolver: zodResolver(RideUpdateSchema),
   });
@@ -57,8 +57,8 @@ const RideUpdate = ({ ride, onSuccess }: RideUpdateProps) => {
         route: ride.route,
         departureTime: new Date(ride.departureTime),
         totalSeats: ride.totalSeats,
-        availableSeats: ride.availableSeats,
-        status: ride.status,
+        totalCostPaise: ride.totalCostPaise,
+        status: undefined,
       });
     }
   }, [ride, reset]);
@@ -127,26 +127,55 @@ const RideUpdate = ({ ride, onSuccess }: RideUpdateProps) => {
                   </p>
                 )}
               </div>
-              {/* Available Seats */}
+              {/* Total cost (shown in rupees, sent in paise) */}
               <div>
-                <Label>Available Seats</Label>
+                <Label>Total cost (₹)</Label>
                 <Controller
-                  name="availableSeats"
+                  name="totalCostPaise"
                   control={control}
-                  render={({ field }) => <Input type="number" {...field} />}
+                  render={({ field }) => (
+                    <Input
+                      type="number"
+                      min={0}
+                      step="0.01"
+                      value={(field.value ?? 0) / 100}
+                      onChange={(e) =>
+                        field.onChange(
+                          Math.round(Number(e.target.value || 0) * 100),
+                        )
+                      }
+                      onBlur={field.onBlur}
+                    />
+                  )}
                 />
+                {errors.totalCostPaise && (
+                  <p className="text-red-500 text-sm">
+                    {errors.totalCostPaise.message}
+                  </p>
+                )}
               </div>
 
-              {/* Status */}
+              {/* Seats left: derived by the server from bookings, read only */}
+              <div>
+                <Label>Seats free on every part of the route</Label>
+                <Input disabled value={ride.availableSeats} />
+              </div>
+
+              {/* Status: a ride can only be completed or cancelled by hand */}
               <div>
                 <Label>Status</Label>
                 <Controller
                   name="status"
                   control={control}
                   render={({ field }) => (
-                    <select {...field} className="w-full border p-2 rounded">
-                      <option value="ACTIVE">ACTIVE</option>
-                      <option value="FULL">FULL</option>
+                    <select
+                      value={field.value ?? ""}
+                      onChange={(e) =>
+                        field.onChange(e.target.value || undefined)
+                      }
+                      className="w-full border p-2 rounded"
+                    >
+                      <option value="">Keep as {ride.status}</option>
                       <option value="COMPLETED">COMPLETED</option>
                       <option value="CANCELLED">CANCELLED</option>
                     </select>
@@ -178,17 +207,17 @@ const RideUpdate = ({ ride, onSuccess }: RideUpdateProps) => {
                   <h3 className="font-semibold">Route Summary</h3>
 
                   <p>
-                    <strong>Source:</strong> {source.lat.toFixed(6)},{" "}
-                    {source.lng.toFixed(6)}
+                    <strong>Source:</strong> {source?.lat.toFixed(6)},{" "}
+                    {source?.lng.toFixed(6)}
                   </p>
 
                   <p>
-                    <strong>Destination:</strong> {destination.lat.toFixed(6)},{" "}
-                    {destination.lng.toFixed(6)}
+                    <strong>Destination:</strong> {destination?.lat.toFixed(6)},{" "}
+                    {destination?.lng.toFixed(6)}
                   </p>
 
                   <p>
-                    <strong>Route Points:</strong> {route.length}
+                    <strong>Route Points:</strong> {route?.length ?? 0}
                   </p>
                 </div>
               )}

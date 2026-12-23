@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -59,9 +59,7 @@ const RideRegister = ({ onSuccess }: { onSuccess: () => void }) => {
 
       totalSeats: 1,
 
-      availableSeats: 1,
-
-      status: "ACTIVE",
+      totalCostPaise: 0,
     },
   });
 
@@ -170,26 +168,35 @@ const RideRegister = ({ onSuccess }: { onSuccess: () => void }) => {
                 <Input disabled value={selectedVehicle?.seatCapacity ?? 0} />
               </div>
 
-              {/* AVAILABLE SEATS */}
+              {/* TOTAL COST (shown in rupees, sent in paise) */}
               <div className="space-y-2">
-                <Label>Available Seats</Label>
+                <Label>Total cost for the whole route (₹)</Label>
 
                 <Controller
-                  name="availableSeats"
+                  name="totalCostPaise"
                   control={control}
                   render={({ field }) => (
                     <Input
                       type="number"
-                      min={1}
-                      max={selectedVehicle?.seatCapacity}
-                      {...field}
+                      min={0}
+                      step="0.01"
+                      value={field.value / 100}
+                      onChange={(e) =>
+                        field.onChange(
+                          Math.round(Number(e.target.value || 0) * 100),
+                        )
+                      }
+                      onBlur={field.onBlur}
                     />
                   )}
                 />
+                <p className="text-sm text-muted-foreground">
+                  Riders share this cost by the part of the route they travel.
+                </p>
 
-                {errors.availableSeats && (
+                {errors.totalCostPaise && (
                   <p className="text-red-500 text-sm">
-                    {errors.availableSeats.message}
+                    {errors.totalCostPaise.message}
                   </p>
                 )}
               </div>
@@ -246,13 +253,13 @@ const RideRegister = ({ onSuccess }: { onSuccess: () => void }) => {
                   <h3 className="font-semibold">Route Summary</h3>
 
                   <p>
-                    <strong>Source:</strong> {source.lat.toFixed(6)},{" "}
-                    {source.lng.toFixed(6)}
+                    <strong>Source:</strong> {source?.lat.toFixed(6)},{" "}
+                    {source?.lng.toFixed(6)}
                   </p>
 
                   <p>
-                    <strong>Destination:</strong> {destination.lat.toFixed(6)},{" "}
-                    {destination.lng.toFixed(6)}
+                    <strong>Destination:</strong> {destination?.lat.toFixed(6)},{" "}
+                    {destination?.lng.toFixed(6)}
                   </p>
 
                   <p>

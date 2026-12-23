@@ -10,10 +10,13 @@ import {
 } from "lucide-react";
 import MyRidesDashboard from "./RideLayout";
 import MyVehiclesDashboard from "./VehicleLayout";
-import { useAppDispatch } from "@/hooks/hooks";
+import { useAppDispatch, useAppSelector } from "@/hooks/hooks";
 import { logoutUser } from "@/features/auth/store/auth.thunk";
 import { toast } from "sonner";
 import FindRide from "@/pages/ride/FindRide";
+import MyBookings from "@/pages/booking/MyBookings";
+import RideRequests from "@/pages/booking/RideRequests";
+import { useEventStream } from "@/hooks/useEventStream";
 
 export default function AppLayout() {
   const [activeView, setActiveView] = useState(() => {
@@ -27,6 +30,10 @@ export default function AppLayout() {
     localStorage.setItem("coride_active_view", activeView);
   }, [activeView]);
   const dispatch = useAppDispatch();
+  const isDriver = useAppSelector(
+    (state) => state.auth.user?.role === "DRIVER",
+  );
+  useEventStream(true);
   const handleLogout = async () => {
     await dispatch(logoutUser());
     toast.success("User Logout SuccessFully");
@@ -50,6 +57,10 @@ export default function AppLayout() {
         return <MyVehiclesDashboard />;
       case "findRide":
         return <FindRide />;
+      case "myBookings":
+        return <MyBookings />;
+      case "rideRequests":
+        return isDriver ? <RideRequests /> : <FindRide />;
       default:
         return <div>View not found</div>;
     }
@@ -93,6 +104,20 @@ export default function AppLayout() {
             isActive={activeView === "findRide"}
             onClick={() => setActiveView("findRide")}
           />
+          <NavItem
+            icon={<CarFront />}
+            label="My Bookings"
+            isActive={activeView === "myBookings"}
+            onClick={() => setActiveView("myBookings")}
+          />
+          {isDriver && (
+            <NavItem
+              icon={<Map />}
+              label="Ride Requests"
+              isActive={activeView === "rideRequests"}
+              onClick={() => setActiveView("rideRequests")}
+            />
+          )}
         </nav>
 
         {/* Bottom Profile & Logout Area */}
@@ -166,7 +191,7 @@ const NavItem = ({
           : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
       }`}
     >
-      {React.cloneElement(icon as React.ReactElement, {
+      {React.cloneElement(icon as React.ReactElement<{ className?: string }>, {
         className: `w-5 h-5 ${isActive ? "text-primary-foreground" : ""}`,
       })}
       <span className="text-sm">{label}</span>

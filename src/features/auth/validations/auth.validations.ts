@@ -76,7 +76,7 @@ export const UserSchema = z.object({
 
   phone: z.string().regex(/^[6-9]\d{9}$/, "Invalid Indian phone number"),
 
-  role: z.enum(["USER", "ADMIN"]).default("USER"),
+  role: z.enum(["USER", "RIDER", "DRIVER", "ADMIN"]).default("RIDER"),
 
   gender: z.enum(["MALE", "FEMALE"]).default("MALE"),
 

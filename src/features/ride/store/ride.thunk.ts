@@ -142,7 +142,7 @@ export const getUserRides = createAsyncThunk<
 
   async (_, { rejectWithValue }) => {
     try {
-      const response = await api.get(`/api/ride/user/`, {
+      const response = await api.get("/api/ride/user", {
         headers: { "Content-Type": "application/json" },
       });
       return response.data;
